@@ -1,6 +1,6 @@
 # CryptoChat — Simple End-to-End Encrypted Terminal Chat
 
-A clean, minimal **End-to-End Encrypted Chat** project in Python (~4 files) built for **CS436 Cryptography**.
+A clean, minimal **End-to-End Encrypted Chat** project in Python.
 
 ## Files
 
@@ -9,9 +9,6 @@ A clean, minimal **End-to-End Encrypted Chat** project in Python (~4 files) buil
 - `client.py` — Interactive Rich CLI client (`register`/`login`, `/connect <user>`, `/mode aes|vigenere`, `/users`, `/quit`).
 - `demo.py` — One-command demo running Alice ↔ Server ↔ Bob in one terminal.
 - `test_crypto.py` — Unit & end-to-end tests (including FIPS-197 AES-128 test vector).
-- `STUDY_GUIDE.md` — Oral exam & section review covering all 12 course algorithms.
-
----
 
 ## How to Run
 
