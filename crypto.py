@@ -6,14 +6,12 @@ import secrets
 
 
 def hash_password(password: str, iterations: int = 100_000) -> dict:
-    """Hash a password with a random 16-byte salt (never store plaintext)."""
     salt = secrets.token_bytes(16)
     dk = hashlib.pbkdf2_hmac("sha256", password.encode("utf-8"), salt, iterations)
     return {"salt": salt.hex(), "hash": dk.hex(), "iterations": iterations}
 
 
 def verify_password(password: str, record: dict) -> bool:
-    """Verify a login password against a stored {salt, hash, iterations} record."""
     salt = bytes.fromhex(record["salt"])
     expected = bytes.fromhex(record["hash"])
     candidate = hashlib.pbkdf2_hmac("sha256", password.encode("utf-8"), salt, record["iterations"])
@@ -21,7 +19,6 @@ def verify_password(password: str, record: dict) -> bool:
 
 
 def _mod_inverse(a: int, m: int) -> int:
-    """Extended Euclidean Algorithm to find a^-1 mod m."""
     old_r, r = a % m, m
     old_s, s = 1, 0
     while r != 0:
@@ -34,7 +31,6 @@ def _mod_inverse(a: int, m: int) -> int:
 
 
 def _is_prime(n: int, rounds: int = 25) -> bool:
-    """Miller-Rabin probabilistic primality test."""
     if n < 2:
         return False
     for p in (2, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31):
@@ -68,7 +64,6 @@ def _gen_prime(bits: int) -> int:
 
 
 def generate_rsa_keypair(bits: int = 512) -> tuple[tuple[int, int], tuple[int, int]]:
-    """Generate RSA public_key=(e, n) and private_key=(d, n)."""
     e = 65537
     while True:
         p = _gen_prime(bits // 2)
@@ -83,7 +78,6 @@ def generate_rsa_keypair(bits: int = 512) -> tuple[tuple[int, int], tuple[int, i
 
 
 def rsa_wrap_key(aes_key: bytes, pub_key: tuple[int, int]) -> str:
-    """Encrypt a 16-byte AES key with recipient's RSA public key (e, n)."""
     e, n = pub_key
     m = int.from_bytes(aes_key, "big")
     c = pow(m, e, n)
@@ -91,7 +85,6 @@ def rsa_wrap_key(aes_key: bytes, pub_key: tuple[int, int]) -> str:
 
 
 def rsa_unwrap_key(wrapped_hex: str, priv_key: tuple[int, int]) -> bytes:
-    """Decrypt a 16-byte AES key with our RSA private key (d, n)."""
     d, n = priv_key
     c = int(wrapped_hex, 16)
     m = pow(c, d, n)
@@ -207,7 +200,6 @@ def aes_decrypt_block(block: bytes, rks: list[list[int]]) -> bytes:
 
 
 def aes_encrypt(plaintext: str, key: bytes) -> dict:
-    """Encrypt text with AES-128-CBC (random IV + PKCS#7) + HMAC-SHA256."""
     raw = plaintext.encode("utf-8")
     pad_len = 16 - (len(raw) % 16)
     padded = raw + bytes([pad_len] * pad_len)
@@ -232,7 +224,6 @@ def aes_encrypt(plaintext: str, key: bytes) -> dict:
 
 
 def aes_decrypt(packet: dict, key: bytes) -> str:
-    """Verify HMAC-SHA256, then decrypt AES-128-CBC and strip PKCS#7 padding."""
     iv = base64.b64decode(packet["iv"])
     ct = base64.b64decode(packet["ct"])
     expected_mac = hmac.new(key, iv + ct, hashlib.sha256).hexdigest()

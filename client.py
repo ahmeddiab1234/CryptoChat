@@ -20,8 +20,6 @@ from crypto import (
 
 
 class ChatClient:
-    """Connects to ChatServer, exchanges an AES key via RSA, and chats end-to-end encrypted."""
-
     def __init__(self, host: str = "127.0.0.1", port: int = 5555) -> None:
         self.host = host
         self.port = port
@@ -67,7 +65,6 @@ class ChatClient:
         return False
 
     def connect_peer(self, target: str) -> bytes:
-        """Fetch target's RSA public key, generate a random AES-128 key, and send it wrapped."""
         self._pub_event.clear()
         self._send({"type": "pubkey", "target": target})
         self._pub_event.wait(5.0)

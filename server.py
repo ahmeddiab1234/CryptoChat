@@ -12,8 +12,6 @@ def send_json(sock: socket.socket, data: dict) -> None:
 
 
 class ChatServer:
-    """Relays RSA key exchanges and encrypted messages without ever seeing plaintext."""
-
     def __init__(self, host: str = "127.0.0.1", port: int = 5555, db_file: str = "users.json") -> None:
         self.host = host
         self.port = port
